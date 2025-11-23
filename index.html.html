@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepal Stock Live Market</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            margin-bottom: 5px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: #b21f1f;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .refresh-info {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            font-weight: bold;
+            color: #1a2a6c;
+            border-left: 4px solid #fdbb2d;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .refresh-btn {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #b21f1f;
+        }
+        
+        .countdown {
+            font-weight: bold;
+            color: #1a2a6c;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .iframe-container {
+            width: 100%;
+            height: calc(100vh - 200px);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #1a2a6c;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #1a2a6c;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #fdbb2d;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .iframe-container {
+                height: calc(100vh - 180px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Nepal Stock Live Market</h1>
+            <p class="subtitle">Real-time stock market data from Nepal Stock Exchange</p>
+            <div class="refresh-info">Page auto-refreshes every 20 seconds</div>
+        </header>
+        
+        <div class="controls">
+            <button class="refresh-btn" id="refreshBtn">Refresh Now</button>
+            <div class="countdown">Next refresh in: <span id="countdown">20</span> seconds</div>
+        </div>
+        
+        <div class="iframe-container">
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Loading Nepal Stock Market Data...</p>
+            </div>
+            <iframe src="https://www.nepalstock.com/live-market" id="marketFrame" 
+                    onload="document.getElementById('loadingIndicator').style.display='none';"
+                    onerror="document.getElementById('loadingIndicator').innerHTML='<p>Error loading content. Please check your connection or try again later.</p>';"></iframe>
+        </div>
+        
+        <div class="footer">
+            <p>Data sourced from Nepal Stock Exchange | 
+               <a href="https://www.nepalstock.com/live-market" target="_blank">View Original Site</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const countdownElement = document.getElementById('countdown');
+            const marketFrame = document.getElementById('marketFrame');
+            let countdown = 20;
+            let refreshInterval;
+            
+            // Function to refresh the iframe
+            function refreshIframe() {
+                document.getElementById('loadingIndicator').style.display = 'flex';
+                marketFrame.src = marketFrame.src;
+                resetCountdown();
+            }
+            
+            // Function to reset the countdown
+            function resetCountdown() {
+                countdown = 20;
+                countdownElement.textContent = countdown;
+            }
+            
+            // Function to update the countdown
+            function updateCountdown() {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    refreshIframe();
+                }
+            }
+            
+            // Set up the countdown timer
+            refreshInterval = setInterval(updateCountdown, 1000);
+            
+            // Manual refresh button
+            refreshBtn.addEventListener('click', refreshIframe);
+            
+            // Handle iframe load event
+            marketFrame.addEventListener('load', function() {
+                document.getElementById('loadingIndicator').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
